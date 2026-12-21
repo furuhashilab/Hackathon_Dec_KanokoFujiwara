@@ -9,7 +9,7 @@
 `nature_parks.geojson` は、上記のデータをもとに藤原かのこが作成（形式を変換）したものです。
 
 - 利用条件：[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja)（データページの使用許諾条件は「CC_BY_4.0（一部制限）」で、例外として挙げられているのは岡山県のみ非商用）
-- [国土数値情報の利用規約](https://nlftp.mlit.go.jp/ksj/other/agreement_02.html)
+- [国土数値情報の利用規約](https://nlftp.mlit.go.jp/ksj/other/agreement_01.html)
 - このフォルダのデータの変換と掲載は藤原かのこが行ったもので、国土交通省が行ったものではありません。
 
 ## ファイル
