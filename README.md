@@ -161,23 +161,4 @@ https://furuhashilab.github.io/Hackathon_Dec_KanokoFujiwara/
 
 2015年度版の出典：国土数値情報（自然公園地域データ 平成27年度）（国土交通省）（https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A10-2015.html）（2026年12月21日取得）。`nature_parks.geojson` は、このデータをもとに藤原かのこが作成（形式を変換）したものです。
 
-## 使用技術
 
-- MapLibre GL JS
-- HTML / CSS / JavaScript
-- GeoJSON
-- Mapshaper（データ変換）
-- GitHub Pages（公開）
-
-## 現時点での課題
-
-- 自然公園データは2010年度のもので、現在の指定区域とは異なる可能性がある
-- 公開サイトで自然公園を表示するには、利用者自身がデータを取得・変換して読み込む必要がある
-- 最終版で使ったデータの RAW データ配置条件を満たしていない
-- スポットの座標は代表点で、現地測量や公式座標による検証はしていない
-- 内外判定は代表点1か所だけで行っており、施設の範囲全体は考慮していない
-- 自然体験スポットは6か所のみ
-
-## 制作者
-
-藤原かのこ（Kanoko Fujiwara）
