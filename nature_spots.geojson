@@ -1,0 +1,142 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "© OpenStreetMap contributors (ODbL); 座標はOSM由来のMapcarta掲載値と照合した代表点。施設情報は各公式サイトを参照。",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          139.09778,
+          35.95161
+        ]
+      },
+      "properties": {
+        "name": "武甲山（山頂付近）",
+        "category": "登山",
+        "description": "横瀬の山岳景観を代表する山。登山道の状況は事前に公式情報で確認してください。",
+        "url": "https://www.yokoze.org/shisetsu/bukozan/",
+        "coordinate_source": "https://www.openstreetmap.org/node/2723347374",
+        "info_source": "横瀬町観光協会",
+        "point_type": "山頂の登録地点",
+        "coordinate_reference": "https://mapcarta.com/ja/16075026",
+        "coordinate_note": "OSM由来のMapcarta掲載値と照合。現地測量・公式座標による独立検証は未実施。",
+        "reference_checked": "2026-12-21"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          139.10817,
+          35.99042
+        ]
+      },
+      "properties": {
+        "name": "寺坂棚田",
+        "category": "景観",
+        "description": "山々を背景に広がる棚田。田園風景や季節の花を観察できます。散策路から見学しましょう。",
+        "url": "https://www.yokoze.org/shisetsu/terasaka_tanada/",
+        "coordinate_source": "https://www.openstreetmap.org/node/2375871399",
+        "info_source": "横瀬町観光協会",
+        "point_type": "棚田の展望地点",
+        "coordinate_reference": "https://mapcarta.com/ja/N2375871399",
+        "coordinate_note": "OSM由来のMapcarta掲載値と照合。現地測量・公式座標による独立検証は未実施。",
+        "reference_checked": "2026-12-21"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          139.13211,
+          35.97552
+        ]
+      },
+      "properties": {
+        "name": "あしがくぼの氷柱",
+        "category": "季節・花",
+        "description": "冬の寒さと地元の人々の手で育まれる氷の景観。開催期間や入場条件は公式情報をご確認ください。",
+        "url": "https://www.yokoze.org/shisetsu/hyoutyuu/",
+        "coordinate_source": "https://www.openstreetmap.org/way/463971978",
+        "info_source": "横瀬町観光協会",
+        "point_type": "氷柱会場の代表点（入口ではありません）",
+        "coordinate_reference": "https://mapcarta.com/ja/W463971978",
+        "coordinate_note": "OSM由来のMapcarta掲載値と照合。現地測量・公式座標による独立検証は未実施。",
+        "reference_checked": "2026-12-21",
+        "extra_url": "https://www.yokoze.org/hyouchuu/",
+        "extra_label": "開催情報（横瀬町観光協会）"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          139.10844,
+          35.99638
+        ]
+      },
+      "properties": {
+        "name": "花咲山公園",
+        "category": "季節・花",
+        "description": "地域の人々が整備する花木の公園。季節ごとの花を楽しめます。",
+        "url": "https://www.yokoze.org/shisetsu/hanasakiyama/",
+        "coordinate_source": "https://www.openstreetmap.org/way/1039034434",
+        "info_source": "横瀬町観光協会",
+        "point_type": "公園の代表点（入口ではありません）",
+        "coordinate_reference": "https://mapcarta.com/ja/W1039034434",
+        "coordinate_note": "OSM由来のMapcarta掲載値と照合。現地測量・公式座標による独立検証は未実施。",
+        "reference_checked": "2026-12-21"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          139.10538,
+          35.98775
+        ]
+      },
+      "properties": {
+        "name": "ウォーターパーク・シラヤマ",
+        "category": "水辺",
+        "description": "横瀬川の両岸に広がる公園。火気は禁止されています。一部立入規制や河川の状況は公式情報で確認してください。",
+        "url": "https://www.yokoze.org/shisetsu/waterpark_shirayama/",
+        "coordinate_source": "https://www.openstreetmap.org/way/699131649",
+        "info_source": "横瀬町観光協会",
+        "point_type": "公園の代表点（入口ではありません）",
+        "coordinate_reference": "https://mapcarta.com/ja/W699131649",
+        "coordinate_note": "OSM由来のMapcarta掲載値と照合。現地測量・公式座標による独立検証は未実施。",
+        "reference_checked": "2026-12-21",
+        "extra_url": "https://www.town.yokoze.saitama.jp/shisetu-bunka/shisetsu/park/1418",
+        "extra_label": "利用規則（横瀬町公式）"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          139.10519,
+          35.98894
+        ]
+      },
+      "properties": {
+        "name": "森側 MORIGAWA",
+        "category": "森・散策",
+        "description": "ウォーターパーク・シラヤマ北岸に隣接し、自然再生や森づくりに取り組む場所。現地の利用ルールを守って観察しましょう。",
+        "url": "https://morigawa.site/",
+        "coordinate_source": "https://www.openstreetmap.org/way/1546670325",
+        "info_source": "森側 MORIGAWA（運営公式）",
+        "point_type": "森側の代表点（入口ではありません）",
+        "coordinate_reference": "https://mapcarta.com/ja/W1546670325",
+        "coordinate_note": "OSM由来のMapcarta掲載値と照合。現地測量・公式座標による独立検証は未実施。",
+        "reference_checked": "2026-12-21"
+      }
+    }
+  ]
+}

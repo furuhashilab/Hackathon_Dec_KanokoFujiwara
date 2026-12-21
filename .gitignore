@@ -1,0 +1,14 @@
+# 国土交通省 国土数値情報（自然公園地域データ A10）は再配布に制限があるため、公開リポジトリに含めない
+nature_parks*.geojson
+data-2010/
+*.shp
+*.shx
+*.dbf
+*.prj
+*.cpg
+*.xml
+*.zip
+
+# バックアップ
+*backup*
+*.bak

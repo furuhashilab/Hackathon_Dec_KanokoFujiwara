@@ -1,0 +1,514 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>横瀬の自然体験マップ</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.23.0/dist/maplibre-gl.css">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: sans-serif;
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    color: #253b30;
+  }
+  header {
+    background: #225c40;
+    color: white;
+    padding: 15px 20px;
+  }
+  h1 { margin: 0; font-size: 22px; }
+  header p { margin: 5px 0 0; font-size: 12px; }
+  .toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px;
+    background: #f5f8f4;
+    font-size: 14px;
+  }
+  button {
+    border: none;
+    border-radius: 6px;
+    padding: 9px 14px;
+    background: #225c40;
+    color: white;
+    cursor: pointer;
+  }
+  button:hover { background: #367e56; }
+  main {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+  }
+  #map {
+    position: absolute;
+    inset: 0;
+  }
+  .legend {
+    position: absolute;
+    bottom: 35px;
+    left: 12px;
+    width: 245px;
+    max-width: 70%;
+    max-height: 70%;
+    overflow: auto;
+    background: white;
+    padding: 14px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px #0002;
+    font-size: 13px;
+    z-index: 1;
+  }
+  .legend h3 {
+    margin: 0 0 10px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 7px 0;
+  }
+  .swatch {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    border: 1px solid #5555;
+    border-radius: 3px;
+  }
+  footer {
+    padding: 8px 12px;
+    font-size: 11px;
+    background: #f5f8f4;
+    line-height: 1.5;
+  }
+  a { color: #225c40; }
+
+  .filters { display:flex; flex-wrap:wrap; gap:6px; padding:8px 12px; background:#fff; border-bottom:1px solid #dae4dd; }
+  .filters button { background:#eaf1eb; color:#284b39; padding:7px 12px; border:1px solid #cbdace; }
+  .filters button[aria-pressed="true"] { background:#225c40; color:#fff; }
+  #spot-list { display:grid; gap:4px; margin-bottom:10px; }
+  .spot-row { display:flex; align-items:center; gap:7px; width:100%; text-align:left; color:#253b30; background:#f2f6f2; padding:7px; font-size:12px; }
+  .spot-row:hover { background:#deebe1; }
+  .spot-dot { width:14px; height:14px; border-radius:50%; flex:none; }
+  .spot-marker { width:30px; height:30px; display:grid; place-items:center; color:white; border:2px solid white; border-radius:50%; font-size:15px; padding:0; box-shadow:0 2px 5px #0006; cursor:pointer; }
+  .spot-marker:hover { outline:2px solid #233c28; }
+  summary { cursor:pointer; font-weight:bold; margin:8px 0; }
+  .maplibregl-popup-content { padding:14px; max-width:310px; }
+  .spot-popup h3 { margin:0 15px 6px 0; font-size:15px; }
+  .spot-popup p { margin:6px 0; line-height:1.5; font-size:13px; }
+  .spot-popup .category { font-weight:bold; font-size:12px; }
+  .spot-popup .sources { border-top:1px solid #dce5db; margin-top:10px; padding-top:6px; }
+  .spot-popup .sources p { font-size:11px; color:#46594e; margin:4px 0; overflow-wrap:anywhere; }
+  .spot-popup .sources a { display:block; font-size:12px; line-height:1.4; margin:5px 0; overflow-wrap:anywhere; }
+  @media(max-width:600px) { header{padding:10px} h1{font-size:18px} .toolbar{gap:6px;padding:6px} .legend{max-height:33%;width:200px;bottom:30px;padding:8px} footer{font-size:10px} }
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>横瀬の自然体験マップ</h1>
+  <p>YOKOZE Nature Explorer — 自然公園と体験スポット</p>
+</header>
+
+<div class="toolbar">
+  <label>
+    <input id="toggle" type="checkbox" checked>
+    自然公園を表示
+  </label>
+
+  <button id="reset">横瀬町に戻る</button>
+
+  <button id="loadFile">データ読み込み</button>
+
+  <input id="file" type="file"
+    accept=".geojson,.json" hidden>
+
+  <span id="status">地図を準備中</span>
+  <label><input type="checkbox" id="spot-toggle" checked> 体験スポットを表示</label>
+  <span id="spot-status" role="status"></span>
+</div>
+
+<div class="filters" id="filters" aria-label="体験カテゴリー"></div>
+<main>
+  <div id="map"></div>
+
+  <div class="legend">
+    <h3>自然体験スポット</h3>
+    <div id="spot-list"></div>
+    <details><summary>自然公園の凡例（2010年）</summary>
+    <div id="legend-items"></div>
+    <hr>
+    <small>
+      色のついた区域をクリックすると
+      公園名が表示されます。
+      <br><br>
+      平成22年度（2010年）データ
+    </small></details>
+  </div>
+</main>
+
+<footer>
+  出典：
+  <a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A10-v4_0.html"
+     target="_blank" rel="noopener">
+    国土数値情報（自然公園地域データ A10）
+    国土交通省
+  </a>
+  を本サイト制作者が加工。
+  非商用利用・複製物の再配布制限あり。
+  現在の区域と異なる場合があります。
+  体験情報：<a href="https://www.yokoze.org/" target="_blank" rel="noopener">横瀬町観光協会</a>・横瀬町・<a href="https://morigawa.site/" target="_blank" rel="noopener">MORIGAWA</a>。
+  スポット位置：<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors（ODbL）</a>（Mapcarta掲載値と照合）。代表点の目安であり、公式座標・現地測量による独立検証は未実施。
+</footer>
+
+<script type="module">
+import * as maplibregl from
+  'https://unpkg.com/maplibre-gl@6.23.0/dist/maplibre-gl.mjs';
+
+const yokoze = [139.100049, 35.987286];
+const status = document.getElementById('status');
+const spotStatus = document.getElementById('spot-status');
+const categories = {'登山':['#236b45','▲'],'景観':['#b66a12','◆'],'水辺':['#206bb0','≈'],'季節・花':['#a83e78','✿'],'森・散策':['#367b69','●']};
+let currentCategory = 'すべて';
+let parkData = null;
+let spotEntries = [];
+let selectedSpotPopup = null;
+function pointInRing(pt, ring) {
+  let inside = false;
+  for (let i=0,j=ring.length-1; i<ring.length; j=i++) {
+    const [xi,yi]=ring[i], [xj,yj]=ring[j];
+    if ((yi>pt[1]) !== (yj>pt[1]) && pt[0] < (xj-xi)*(pt[1]-yi)/(yj-yi)+xi) inside=!inside;
+  }
+  return inside;
+}
+function pointInGeometry(pt,g) {
+  if (!g) return false;
+  const inPolygon=p=>p.length>0 && pointInRing(pt,p[0]) && !p.slice(1).some(r=>pointInRing(pt,r));
+  return g.type==='Polygon' ? inPolygon(g.coordinates) : g.type==='MultiPolygon' ? g.coordinates.some(inPolygon) : false;
+}
+function parkRelation(pt) {
+  if (!parkData) return '自然公園データを読み込むと指定区域との関係を確認できます。';
+  const names=[...new Set(parkData.features.filter(f=>pointInGeometry(pt,f.geometry)).map(f=>f.properties.park_name))];
+  return '2010年の埼玉県A10・代表点の判定：'+(names.length ? names.join('、')+' の区域内' : '読み込んだ区域に含まれない')+'（境界・現況は保証しません）';
+}
+function showSpot(feature) {
+  const p=feature.properties;
+  if (selectedSpotPopup) selectedSpotPopup.remove();
+  const el=document.createElement('div'); el.className='spot-popup';
+  const h=document.createElement('h3'); h.textContent=p.name;
+  const cat=document.createElement('p'); cat.className='category'; cat.textContent=p.category;
+  const desc=document.createElement('p'); desc.textContent=p.description;
+  const rel=document.createElement('p'); rel.textContent=parkRelation(feature.geometry.coordinates);
+  const sources=document.createElement('div'); sources.className='sources';
+  const line=(value)=>{const elem=document.createElement('p'); elem.textContent=value; sources.append(elem);};
+  const makeLink=(url,label)=>{if(!url)return;const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=label+' ↗';sources.append(a);};
+  line('体験情報の出典：'+(p.info_source||'施設公式サイト'));
+  makeLink(p.url,'公式情報を見る｜'+(p.info_source||'施設情報'));
+  makeLink(p.extra_url,p.extra_label||'追加の公式情報');
+  const [lng,lat]=feature.geometry.coordinates;
+  line('ピンの位置：'+(p.point_type||'代表点'));
+  line('緯度 '+lat.toFixed(5)+'° / 経度 '+lng.toFixed(5)+'°');
+  line(p.coordinate_note||'代表点の目安です。');
+  makeLink(p.coordinate_source,'位置の出典：OpenStreetMap');
+  makeLink(p.coordinate_reference,'座標の照合資料：Mapcarta');
+  if(p.reference_checked) line('参照日：'+p.reference_checked);
+  el.append(h,cat,desc,rel,sources);
+  selectedSpotPopup=new maplibregl.Popup({offset:18,maxWidth:'310px'}).setLngLat(feature.geometry.coordinates).setDOMContent(el).addTo(map);
+}
+function updateSpots() {
+  if (selectedSpotPopup) selectedSpotPopup.remove();
+  const enabled=document.getElementById('spot-toggle').checked;
+  const list=document.getElementById('spot-list');
+  list.replaceChildren();
+  let count=0;
+  for (const {feature,marker} of spotEntries) {
+    const p=feature.properties;
+    const visible=enabled && (currentCategory==='すべて'||p.category===currentCategory);
+    marker.getElement().style.display=visible?'':'none';
+    if (!visible) continue;
+    count++;
+    const btn=document.createElement('button'); btn.className='spot-row'; btn.type='button';
+    const dot=document.createElement('span'); dot.className='spot-dot'; dot.style.background=categories[p.category][0];
+    const label=document.createElement('span'); label.textContent=p.name;
+    btn.append(dot,label);
+    btn.addEventListener('click',()=>{map.flyTo({center:feature.geometry.coordinates,zoom:Math.max(14,map.getZoom())});showSpot(feature);});
+    list.append(btn);
+  }
+  spotStatus.textContent=enabled ? count+'件の体験スポット' : '体験スポット非表示';
+  for (const b of document.querySelectorAll('#filters button')) b.setAttribute('aria-pressed',String(b.dataset.category===currentCategory));
+}
+function resetView() {
+  if (selectedSpotPopup) selectedSpotPopup.remove();
+  map.fitBounds([[139.093,35.948],[139.137,36.000]],{padding:50,maxZoom:13,duration:450});
+}
+async function initSpots() {
+  const response=await fetch('./nature_spots.geojson');
+  if(!response.ok) throw new Error('スポットデータ取得失敗');
+  const data=await response.json();
+  if(data.type!=='FeatureCollection'||!Array.isArray(data.features)) throw new Error('スポット形式不正');
+  for(const f of data.features) {
+    const p=f.properties;
+    if(f.geometry?.type!=='Point'||!categories[p.category]) continue;
+    const el=document.createElement('button');
+    el.type='button'; el.className='spot-marker'; el.style.backgroundColor=categories[p.category][0]; el.textContent=categories[p.category][1];
+    el.title=p.name; el.setAttribute('aria-label',p.name);
+    el.addEventListener('click',e=>{e.stopPropagation();showSpot(f);});
+    const marker=new maplibregl.Marker({element:el}).setLngLat(f.geometry.coordinates).addTo(map);
+    spotEntries.push({feature:f,marker});
+  }
+  for(const c of ['すべて',...Object.keys(categories)]) {
+    const b=document.createElement('button'); b.type='button'; b.dataset.category=c; b.textContent=c;
+    b.addEventListener('click',()=>{currentCategory=c;updateSpots();});
+    document.getElementById('filters').append(b);
+  }
+  document.getElementById('spot-toggle').addEventListener('change',updateSpots);
+  updateSpots(); resetView();
+}
+
+const parks = {
+  '013': ['秩父多摩甲斐国立公園', '#238B45'],
+  '278': ['狭山自然公園', '#9CCC65'],
+  '279': ['奥武蔵自然公園', '#42A5F5'],
+  '280': ['黒山自然公園', '#AB47BC'],
+  '281': ['長瀞玉淀自然公園', '#26A69A'],
+  '282': ['比企丘陵自然公園', '#FFB74D'],
+  '283': ['上武自然公園', '#EF5350'],
+  '284': ['武甲自然公園', '#FDD835'],
+  '285': ['安行武南自然公園', '#EC8ABC'],
+  '286': ['両神自然公園', '#7986CB'],
+  '287': ['西秩父自然公園', '#A1887F']
+};
+
+// 凡例を作成
+for (const [name, color] of Object.values(parks)) {
+  const item = document.createElement('div');
+  item.className = 'legend-item';
+
+  const swatch = document.createElement('span');
+  swatch.className = 'swatch';
+  swatch.style.backgroundColor = color;
+
+  const label = document.createElement('span');
+  label.textContent = name;
+
+  item.append(swatch, label);
+  document.getElementById('legend-items')
+    .appendChild(item);
+}
+
+const map = new maplibregl.Map({
+  container: 'map',
+  center: [139.114,35.976],
+  zoom: 12.4,
+  minZoom: 5,
+  style: {
+    version: 8,
+    sources: {
+      gsi: {
+        type: 'raster',
+        tiles: [
+          'https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png'
+        ],
+        tileSize: 256,
+        maxzoom: 18,
+        attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html">国土地理院</a>'
+      }
+    },
+    layers: [
+      {
+        id: 'gsi-map',
+        type: 'raster',
+        source: 'gsi'
+      }
+    ]
+  }
+});
+
+map.addControl(new maplibregl.NavigationControl());
+
+map.addControl(new maplibregl.ScaleControl({
+  unit: 'metric'
+}), 'bottom-right');
+
+new maplibregl.Marker({color: '#225c40'})
+  .setLngLat(yokoze)
+  .setPopup(
+    new maplibregl.Popup().setText('横瀬町役場')
+  )
+  .addTo(map);
+
+map.on('load', async () => {
+
+  map.addSource('nature-parks', {
+    type: 'geojson',
+    data: {
+      type: 'FeatureCollection',
+      features: []
+    }
+  });
+
+  map.addLayer({
+    id: 'park-fill',
+    type: 'fill',
+    source: 'nature-parks',
+    paint: {
+      'fill-color': ['get', 'park_color'],
+      'fill-opacity': 0.45
+    }
+  });
+
+  map.addLayer({
+    id: 'park-outline',
+    type: 'line',
+    source: 'nature-parks',
+    paint: {
+      'line-color': ['get', 'park_color'],
+      'line-width': 2.5
+    }
+  });
+
+  // クリックした公園の境界を強調表示
+  map.addLayer({
+    id: 'park-selected',
+    type: 'line',
+    source: 'nature-parks',
+    filter: ['==', ['get', 'park_code'], ''],
+    paint: {
+      'line-color': '#162e23',
+      'line-width': 4
+    }
+  });
+
+  function showData(data) {
+    if (data.type !== 'FeatureCollection' ||
+        !Array.isArray(data.features) ||
+        data.features.length === 0) {
+      throw new Error('GeoJSON形式を確認してください');
+    }
+
+    const codes = new Set();
+
+    for (const feature of data.features) {
+      const code = String(
+        feature.properties?.A10_005 ?? ''
+      ).trim().padStart(3, '0');
+
+      if (!parks[code]) {
+        throw new Error('平成22年度版のデータを選んでください');
+      }
+
+      feature.properties.park_code = code;
+      feature.properties.park_name = parks[code][0];
+      feature.properties.park_color = parks[code][1];
+
+      codes.add(code);
+    }
+
+    parkData = data;
+    map.getSource('nature-parks').setData(data);
+
+    map.setFilter('park-selected',
+      ['==', ['get', 'park_code'], '']);
+
+    status.textContent =
+      codes.size + '種類の自然公園を表示中';
+  }
+
+  map.on('click', 'park-fill', (e) => {
+    if (selectedSpotPopup) selectedSpotPopup.remove();
+    const park = e.features[0].properties;
+
+    map.setFilter('park-selected',
+      ['==', ['get', 'park_code'], park.park_code]);
+
+    const popup = new maplibregl.Popup()
+      .setLngLat(e.lngLat)
+      .setText(park.park_name)
+      .addTo(map);
+
+    popup.on('close', () => {
+      map.setFilter('park-selected',
+        ['==', ['get', 'park_code'], '']);
+    });
+  });
+
+  map.on('mouseenter', 'park-fill', () => {
+    map.getCanvas().style.cursor = 'pointer';
+  });
+
+  map.on('mouseleave', 'park-fill', () => {
+    map.getCanvas().style.cursor = '';
+  });
+
+  document.getElementById('toggle')
+    .addEventListener('change', (e) => {
+      const value =
+        e.target.checked ? 'visible' : 'none';
+
+      for (const id of [
+        'park-fill', 'park-outline', 'park-selected'
+      ]) {
+        map.setLayoutProperty(id, 'visibility', value);
+      }
+    });
+
+  document.getElementById('reset')
+    .addEventListener('click', () => {
+      resetView();
+    });
+
+  document.getElementById('loadFile')
+    .addEventListener('click', () => {
+      document.getElementById('file').click();
+    });
+
+  document.getElementById('file')
+    .addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      try {
+        const data = JSON.parse(await file.text());
+        showData(data);
+      } catch (error) {
+        status.textContent =
+          '読み込み失敗：平成22年度版のGeoJSONを選択してください';
+      }
+    });
+
+  initSpots().catch(()=>{spotStatus.textContent='nature_spots.geojsonを同じフォルダに配置してください';});
+
+  // ローカル環境でのみ自動読み込み
+  if (location.hostname === 'localhost' ||
+      location.hostname === '127.0.0.1') {
+
+    try {
+      const response = await fetch(
+        './nature_parks_2010.geojson'
+      );
+
+      if (!response.ok) throw new Error();
+
+      showData(await response.json());
+
+    } catch (error) {
+      status.textContent =
+        '平成22年度版のGeoJSONを選択してください';
+    }
+
+  } else {
+    status.textContent =
+      '平成22年度版のGeoJSONを選択してください';
+  }
+});
+</script>
+
+</body>
+</html>
