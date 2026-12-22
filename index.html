@@ -156,14 +156,13 @@
 
 <footer>
   出典：
-  <a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A10-v4_0.html"
+  <a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A10-2010.html"
      target="_blank" rel="noopener">
-    国土数値情報（自然公園地域データ A10）
+    国土数値情報（自然公園地域データ 平成22年度）
     国土交通省
   </a>
-  を本サイト制作者が加工。
-  非商用利用・複製物の再配布制限あり。
-  現在の区域と異なる場合があります。
+  をもとに本サイト制作者が作成（<a href="https://creativecommons.org/licenses/by/4.0/deed.ja" target="_blank" rel="noopener">CC BY 4.0</a>）。
+  2010年度のデータで、現在の区域と異なる場合があります。
   体験情報：<a href="https://www.yokoze.org/" target="_blank" rel="noopener">横瀬町観光協会</a>・横瀬町・<a href="https://morigawa.site/" target="_blank" rel="noopener">MORIGAWA</a>。
   スポット位置：<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors（ODbL）</a>（Mapcarta掲載値と照合）。代表点の目安であり、公式座標・現地測量による独立検証は未実施。
 </footer>
@@ -485,25 +484,17 @@ map.on('load', async () => {
 
   initSpots().catch(()=>{spotStatus.textContent='nature_spots.geojsonを同じフォルダに配置してください';});
 
-  // ローカル環境でのみ自動読み込み
-  if (location.hostname === 'localhost' ||
-      location.hostname === '127.0.0.1') {
+  // 同じフォルダの自然公園データ（2010年度版）を自動読み込み
+  try {
+    const response = await fetch(
+      './nature_parks_2010.geojson'
+    );
 
-    try {
-      const response = await fetch(
-        './nature_parks_2010.geojson'
-      );
+    if (!response.ok) throw new Error();
 
-      if (!response.ok) throw new Error();
+    showData(await response.json());
 
-      showData(await response.json());
-
-    } catch (error) {
-      status.textContent =
-        '平成22年度版のGeoJSONを選択してください';
-    }
-
-  } else {
+  } catch (error) {
     status.textContent =
       '平成22年度版のGeoJSONを選択してください';
   }
